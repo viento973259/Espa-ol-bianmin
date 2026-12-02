@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#176a92">
+  <title>便岷学习中心 · 进入课程</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:clamp(16px,5vw,60px);background:#f2f6f7;color:#18394c;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    main{width:min(100%,440px);padding:clamp(24px,4vw,48px);background:#fff;border:1px solid #d5e0e5;border-top:5px solid #e59749;border-radius:22px;box-shadow:0 12px 40px #18394c0d}
+    main:has(.trial){display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:clamp(28px,5vw,66px);width:min(100%,990px)}
+    .logo-frame{width:205px;max-width:100%;height:117px;overflow:hidden;margin:0 0 9px}.logo-frame img{display:block;width:100%;height:auto;transform:translateY(-34px)}
+    h1,h2,p{margin:0}h1{font-size:clamp(27px,3vw,35px);line-height:1.28;letter-spacing:-.02em}h2{font-size:clamp(21px,2.4vw,28px);line-height:1.35}.subtitle{margin:7px 0 21px;color:#516875;font-size:14px}
+    label,input,.enter{display:block;width:100%}label{font-size:14px;font-weight:650;margin-bottom:6px}input,button{min-height:44px;border-radius:9px;padding:8px 13px;font:inherit}input{min-height:48px;border:1px solid #aebfc8;color:#18394c;margin-bottom:11px}
+    button{border:1px solid #176a92;background:#176a92;color:white;cursor:pointer;font-weight:650}button:hover{background:#115272}button:disabled{opacity:.7;cursor:wait}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #df922f;outline-offset:3px}
+    #status{min-height:1.5em;margin:8px 0 0;font-size:14px;color:#855021;overflow-wrap:anywhere}
+    .trial{min-width:0;background:#f8faf8;border:1px solid #dae5e2;border-radius:15px;overflow:hidden}.trial img{display:block;width:100%;height:clamp(130px,17vw,184px);object-fit:cover;object-position:50% 45%}
+    .trial-content{padding:clamp(15px,2.4vw,25px)}.trial-label{color:#8e501d;font-size:13px;font-weight:700;margin-bottom:3px}.trial h2{color:#183e4c}.question{margin:12px 0 7px;font-size:15px}.listen,.choice{display:inline-flex;align-items:center;justify-content:center;gap:7px}.listen{margin-top:11px;padding:7px 13px;color:#14536d;background:#e3f0f3;border-color:#accbd5;font-size:14px}.listen:hover{background:#d1e8ed}.answers{display:flex;flex-wrap:wrap;gap:8px}.choice{min-width:76px;color:#254556;background:#fff;border-color:#b9c9cd;font-size:15px}.choice:hover{background:#e8f0f2}.choice[aria-pressed=true]{border-color:#346a77;background:#deedf0}
+    .feedback{margin-top:8px;color:#375766;font-size:14px}.feedback:empty{margin:0}.feedback.good{color:#246249}.feedback.retry{color:#895021}.credits{margin-top:6px;font-size:12px;color:#526b76}.credits summary{cursor:pointer;width:fit-content;padding:6px 0}.credits a{color:#23617e}
+    @media(max-width:700px){body{display:block;padding:13px;background:#f6f9fa}main,main:has(.trial){margin:auto;display:block;width:min(100%,470px);padding:18px;border-radius:15px}.logo-frame{width:155px;height:85px;margin-bottom:7px}.logo-frame img{transform:translateY(-26px)}.subtitle{margin:4px 0 13px}.trial{margin-top:10px}.trial img{height:110px}.trial-content{padding:15px}.credits summary{min-height:32px}}
+  </style>
+</head>
+<body>
+  <main>
+    <section class="access" aria-labelledby="login-title">
+      <div class="logo-frame"><img src="school-logo.png" alt="BIAN MIN 瓦伦西亚便岷学习中心"></div>
+      <h1 id="login-title">进入学校课程</h1>
+      <p class="subtitle">便岷学习中心 · A0 零基础与 A1 校本西语</p>
+      <form>
+        <label for="pw">课程密码</label>
+        <input type="password" id="pw" placeholder="输入学校提供的密码" autocomplete="current-password" required>
+        <button type="submit" class="enter">进入课程 →</button>
+      </form>
+      <p role="status" aria-live="polite" id="status"></p>
+    </section>
+    
+    <section id="greeting-trial" class="trial" aria-labelledby="trial-title">
+      <img src="greeting-cover.webp" alt="瓦伦西亚街角的两位同学正微笑着打招呼。">
+      <div class="trial-content">
+        <p class="trial-label">零基础 · 免密码试听</p><h2 id="trial-title">听懂第一声问候</h2>
+        <button class="listen" type="button" data-greeting-play><span aria-hidden="true">▶</span> 听一句西语</button><audio id="greeting-audio" src="greeting-hola.m4a" preload="none"></audio>
+        <p class="question" id="greeting-question">在街角遇到新同学，你听到的是哪句话？</p>
+        <div class="answers" role="group" aria-labelledby="greeting-question"><button class="choice" type="button" data-greeting-answer="hello" aria-pressed="false">你好！</button><button class="choice" type="button" data-greeting-answer="bye" aria-pressed="false">再见！</button></div>
+        <p role="status" aria-live="polite" class="feedback" data-greeting-feedback></p>
+        <details class="credits"><summary>试听语音来源</summary><p>西班牙西语合成示范，使用 Rhasspy 的 <a href="https://huggingface.co/rhasspy/piper-voices/blob/main/es/es_ES/sharvard/medium/MODEL_CARD" target="_blank" rel="noopener">Piper Sharvard</a>。语料作者为 Vincent Aubanel、Maria Luisa García Lecumberri 和 Martin Cooke。<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p></details>
+      </div>
+    </section>
+    <script>
+      (() => {
+        const trial = document.getElementById('greeting-trial');
+        const feedback = trial.querySelector('[data-greeting-feedback]');
+        const audio = trial.querySelector('audio');
+        const choices = trial.querySelectorAll('[data-greeting-answer]');
+        trial.querySelector('[data-greeting-play]').onclick = () => {
+          audio.currentTime = 0;
+          audio.play().catch(() => {
+            feedback.className = 'feedback';
+            feedback.textContent = '音频暂时未能播放。你也可以读这句西语 ¡Hola!，试着选出它的意思。';
+          });
+        };
+        choices.forEach(button => button.onclick = () => {
+          const correct = button.dataset.greetingAnswer === 'hello';
+          choices.forEach(choice => choice.setAttribute('aria-pressed',String(choice === button)));
+          feedback.className = correct ? 'feedback good' : 'feedback retry';
+          feedback.textContent = correct ? '答对了！¡Hola! 就是“你好！”再听一遍，试着跟同学打个招呼。' : '再试一次。这是两个人刚见面时说的话。';
+        });
+      })();
+    </script>
+    
+  </main>
+  <script src="unlock.js"></script>
+</body>
+</html>
