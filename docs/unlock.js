@@ -44,6 +44,7 @@ async function unlock(saved){
    urls.set(name,URL.createObjectURL(new Blob([css],{type})));
   }
   window.courseAsset=name=>courseAsset(name);
+  bindPrivateVideos(attachments, key, courseAsset);
   try{sessionStorage.setItem('eli-course',btoa(String.fromCharCode(...raw)))}catch{}
   const page=html.replace(/\b(src|href|poster)=(['"])(.*?)\2/g,(all,attr,quote,name)=>attr+'='+quote+courseAsset(name)+quote)
    .replace(/\bstyle=(['"])(.*?)\1/g,(all,quote,css)=>'style='+quote+rewriteCSS(css).replaceAll(quote,quote==='"'?'&quot;':'&#39;')+quote);
@@ -55,11 +56,55 @@ async function unlock(saved){
   form.querySelector('button').disabled=false;
  }
 }
+async function readPrivateAttachment(attachment, name, key, signal) {
+ const response = await fetch(attachment.url, {cache:'no-store', signal});
+ if (!response.ok) throw Error('download');
+ const encrypted = new Uint8Array(await response.arrayBuffer());
+ if (encrypted.length !== 12 + attachment.size + 16) throw Error('incomplete');
+ const bytes = await crypto.subtle.decrypt({
+  name:'AES-GCM', iv:encrypted.subarray(0,12), additionalData:utf8.encode(name)
+ }, key, encrypted.subarray(12));
+ return new Blob([bytes], {type:attachment.type});
+}
+
+function bindPrivateVideos(attachments, key, courseAsset) {
+ const active = new Map();
+ window.courseVideoURL = async name => {
+  const attachment = attachments?.[name];
+  if (attachment?.type !== 'video/mp4') {
+   if (name.startsWith('media/course-videos/')) throw Error('missing video');
+   return courseAsset(name);
+  }
+  let entry = active.get(name);
+  if (!entry) {
+   entry = {users:0, controller:new AbortController()};
+   active.set(name, entry);
+   entry.ready = readPrivateAttachment(attachment, name, key, entry.controller.signal).then(blob => {
+    if (entry.controller.signal.aborted) throw Error('video no longer needed');
+    entry.url = URL.createObjectURL(blob);
+    return entry.url;
+   }).catch(error => {
+    if (active.get(name) === entry) active.delete(name);
+    throw error;
+   });
+  }
+  entry.users++;
+  return entry.ready;
+ };
+ window.releaseCourseVideo = name => {
+  const entry = active.get(name);
+  if (!entry || --entry.users > 0) return;
+  active.delete(name);
+  entry.controller.abort();
+  if (entry.url) URL.revokeObjectURL(entry.url);
+ };
+}
+
 // Delegate to the live course document because lesson navigation replaces links.
 function bindPrivateDownloads(attachments, key, urls) {
  const pending = new Map();
  const notices = new WeakMap();
- const paths = new Map(Object.keys(attachments).map(name=>[new URL(name,document.baseURI).href,name]));
+ const paths = new Map(Object.keys(attachments).filter(name=>attachments[name].type!=='video/mp4').map(name=>[new URL(name,document.baseURI).href,name]));
  function inform(link, message) {
   let notice = notices.get(link);
   if (!notice) {
@@ -94,15 +139,7 @@ function bindPrivateDownloads(attachments, key, urls) {
   const links = new Set([link]);
   pending.set(name, links);
   try {
-   const attachment = attachments[name];
-   const response = await fetch(attachment.url, {cache:'no-store'});
-   if (!response.ok) throw Error('download');
-   const encrypted = new Uint8Array(await response.arrayBuffer());
-   if (encrypted.length !== 12 + attachment.size + 16) throw Error('incomplete');
-   const bytes = await crypto.subtle.decrypt({
-    name:'AES-GCM', iv:encrypted.subarray(0,12), additionalData:utf8.encode(name)
-   }, key, encrypted.subarray(12));
-   const url = URL.createObjectURL(new Blob([bytes],{type:attachment.type}));
+   const url = URL.createObjectURL(await readPrivateAttachment(attachments[name], name, key));
    urls.set(name,url);
    let active;
    for (const item of links) {
